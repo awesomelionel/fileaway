@@ -342,7 +342,8 @@ export function FeedApp({ preloadedItems, preloadedCategories }: FeedAppProps) {
       }
       const params = new URLSearchParams(searchParams.toString());
       params.set("item", id);
-      router.push(`${pathname}?${params.toString()}`);
+      // Same-page query updates still count as navigations; keep the feed scroll.
+      router.push(`${pathname}?${params.toString()}`, { scroll: false });
     },
     [searchParams, router, pathname, allItems],
   );
