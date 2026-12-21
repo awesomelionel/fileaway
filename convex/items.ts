@@ -24,6 +24,7 @@ import {
   selectReusableProcessedItem,
 } from "../src/lib/processedReuse";
 import { safeUrl, sanitizeExtractedUrls } from "../src/lib/safeUrl";
+import { extractAuthorHandle } from "../src/lib/extractAuthor";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -142,6 +143,11 @@ function toResponse(
     failure_reason: item.status === "failed" ? item.failureReason ?? null : null,
     archived: item.archived === true,
     thumbnail_url: thumbnailUrl,
+    author: extractAuthorHandle(
+      item.platform,
+      item.rawContent ?? null,
+      item.sourceUrl,
+    ),
     created_at: new Date(item._creationTime).toISOString(),
     processed_at:
       item.status === "done"

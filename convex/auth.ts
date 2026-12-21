@@ -9,14 +9,14 @@ const TURNSTILE_VERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 async function verifyTurnstileToken(token: unknown): Promise<void> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    // Local/dev deployments can omit Turnstile; production should set the secret.
+    return;
+  }
   if (typeof token !== "string" || token.length === 0) {
     console.error("[turnstile] missing token from client");
     throw new Error("Captcha verification failed. Please refresh and try again.");
-  }
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) {
-    console.error("[turnstile] TURNSTILE_SECRET_KEY is not set in Convex env");
-    throw new Error("TURNSTILE_SECRET_KEY is not set");
   }
   const body = new URLSearchParams({ secret, response: token });
   const res = await fetch(TURNSTILE_VERIFY_URL, { method: "POST", body });

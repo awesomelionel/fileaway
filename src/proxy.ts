@@ -12,6 +12,10 @@ export default convexAuthNextjsMiddleware(
   async (request: NextRequest) => {
     if (!isPublicRoute(request) && !(await isAuthenticatedNextjs())) {
       const loginUrl = new URL("/login", request.url);
+      const returnTo = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+      if (returnTo && returnTo !== "/") {
+        loginUrl.searchParams.set("next", returnTo);
+      }
       return NextResponse.redirect(loginUrl);
     }
     return NextResponse.next();

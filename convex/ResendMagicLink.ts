@@ -19,11 +19,17 @@ export const ResendMagicLink = Email({
     const apiKey = process.env.AUTH_RESEND_KEY;
     const from = process.env.AUTH_EMAIL_FROM;
     const appUrl = process.env.APP_URL;
-    if (!apiKey) throw new Error("AUTH_RESEND_KEY is not set");
-    if (!from) throw new Error("AUTH_EMAIL_FROM is not set");
     if (!appUrl) throw new Error("APP_URL is not set");
 
     const verifyUrl = `${appUrl}/auth/verify?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+    if (!apiKey || !from) {
+      if (process.env.AUTH_DEV_LOG_VERIFY_LINK === "1") {
+        console.log(`[auth] Verification link for ${email}: ${verifyUrl}`);
+        return;
+      }
+      if (!apiKey) throw new Error("AUTH_RESEND_KEY is not set");
+      throw new Error("AUTH_EMAIL_FROM is not set");
+    }
     const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
       from,

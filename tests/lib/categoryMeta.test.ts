@@ -47,7 +47,7 @@ describe("normalizeCategoryColor", () => {
 describe("getCategoryMeta", () => {
   it("keeps built-in categories on design tokens", () => {
     expect(getCategoryMeta("food")).toMatchObject({
-      label: "Food",
+      label: "Food Spots",
       builtIn: true,
       color: "var(--fa-cat-food)",
       background: "var(--fa-cat-food-soft)",

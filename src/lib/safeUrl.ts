@@ -75,6 +75,10 @@ export function safeUrl(value: unknown, options?: SafeUrlOptions): string | null
   if (!parsed) return null;
   if (parsed.protocol === "https:") return parsed.href;
   if (options?.allowHttp && parsed.protocol === "http:") return parsed.href;
+  const host = hostnameKey(parsed.hostname);
+  if (parsed.protocol === "http:" && (host === "localhost" || host === "127.0.0.1")) {
+    return parsed.href;
+  }
   return null;
 }
 

@@ -1,4 +1,4 @@
-import { isLikelyUrl, normalizeUrl } from "./inputMode";
+import { extractFirstUrl, isLikelyUrl, normalizeUrl } from "./inputMode";
 
 /** Platforms the save pipeline can actually scrape. YouTube is recognized only to reject it. */
 export type ScrapablePlatform = "tiktok" | "instagram" | "twitter";
@@ -40,7 +40,8 @@ export function platformFromHostname(hostname: string): SavePlatform {
  * The returned `url` is the canonical `URL.href` (scheme and host normalized) so dedupe is stable.
  */
 export function prepareSaveUrl(value: string): SaveUrlResult {
-  const trimmed = value.trim();
+  const extracted = extractFirstUrl(value);
+  const trimmed = (extracted ?? value).trim();
   if (!trimmed || trimmed.length > MAX_URL_LENGTH || !isLikelyUrl(trimmed)) {
     return { ok: false, message: SAVE_URL_MESSAGES.invalid, platform: null };
   }

@@ -44,3 +44,7 @@ next-env.d.ts
 
 # generated analysis output
 graphify-out/
+
+# local Convex backend state
+.convex/
+

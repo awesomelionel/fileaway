@@ -31,6 +31,16 @@ describe("safeUrl", () => {
     expect(safeUrl(value, { allowHttp: true })).toBeNull();
   });
 
+  it("allows localhost http thumbnails used by local Convex", () => {
+    expect(safeUrl("http://localhost:3000/seed/thumb.png")).toBe(
+      "http://localhost:3000/seed/thumb.png",
+    );
+    expect(safeUrl("http://127.0.0.1:3210/api/storage/abc")).toBe(
+      "http://127.0.0.1:3210/api/storage/abc",
+    );
+    expect(safeUrl("http://example.com/thumb.jpg")).toBeNull();
+  });
+
   it("accepts https and canonicalizes the host", () => {
     expect(safeUrl("https://www.tiktok.com/@user/video/1")).toBe(
       "https://www.tiktok.com/@user/video/1",

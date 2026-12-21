@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { safeReturnPath } from "@/lib/returnUrl";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Logo } from "@/components/Logo";
@@ -27,9 +28,11 @@ function GitHubIcon() {
   );
 }
 
-export default function SignupPage() {
+function SignupPageInner() {
   const { signIn } = useAuthActions();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = safeReturnPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -83,7 +86,7 @@ export default function SignupPage() {
         turnstileToken: turnstileToken ?? "",
       });
       if (result.signingIn) {
-        router.push("/");
+        router.push(returnTo);
       } else {
         setSent(true);
       }
@@ -214,7 +217,10 @@ export default function SignupPage() {
         <h1 className="text-xl font-semibold text-fa-primary mb-1">Create account</h1>
         <p className="text-sm text-fa-subtle mb-7">
           Already have an account?{" "}
-          <Link href="/login" className="text-fa-muted hover:text-fa-secondary transition-colors underline underline-offset-2">
+          <Link
+            href={returnTo === "/" ? "/login" : `/login?next=${encodeURIComponent(returnTo)}`}
+            className="text-fa-muted hover:text-fa-secondary transition-colors underline underline-offset-2"
+          >
             Sign in
           </Link>
         </p>
@@ -223,7 +229,7 @@ export default function SignupPage() {
         <div className="space-y-2 mb-6">
           <button
             type="button"
-            onClick={() => void signIn("google", { redirectTo: window.location.origin })}
+            onClick={() => void signIn("google", { redirectTo: `${window.location.origin}${returnTo}` })}
             className="w-full flex items-center justify-center gap-2.5 bg-fa-input border border-fa-line rounded-lg px-4 py-2.5 text-sm text-fa-primary hover:border-fa-ring transition-colors"
           >
             <GoogleIcon />
@@ -231,7 +237,7 @@ export default function SignupPage() {
           </button>
           <button
             type="button"
-            onClick={() => void signIn("github", { redirectTo: window.location.origin })}
+            onClick={() => void signIn("github", { redirectTo: `${window.location.origin}${returnTo}` })}
             className="w-full flex items-center justify-center gap-2.5 bg-fa-input border border-fa-line rounded-lg px-4 py-2.5 text-sm text-fa-primary hover:border-fa-ring transition-colors"
           >
             <GitHubIcon />
@@ -329,5 +335,13 @@ export default function SignupPage() {
       </div>
       <SiteFooter />
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-fa-canvas" />}>
+      <SignupPageInner />
+    </Suspense>
   );
 }
