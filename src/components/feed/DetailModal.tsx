@@ -8,10 +8,14 @@ import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { FoodExtractModal } from "@/components/feed/foodExtract";
-import { categoryAccentStyle, getCategoryMeta } from "@/lib/categoryMeta";
+import { ActionButton } from "@/components/feed/ItemCard";
+import { PlatformIcon } from "@/components/feed/PlatformIcon";
+import { getCategoryMeta } from "@/lib/categoryMeta";
 import { hrefWithoutItemParam } from "@/lib/itemQuery";
+import { compactRelativeTime, detailStats, itemSummary, itemTitle } from "@/lib/itemDisplay";
 import { safeMapsHref, safeUrl } from "@/lib/safeUrl";
 import { messageFromSaveError } from "@/lib/saveUrl";
+import { useToast } from "@/components/Toast";
 
 // ─── Per-category detail renderers ───────────────────────────────────────────
 
@@ -31,8 +35,8 @@ function RecipeDetail({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div className="space-y-4">
-      {dishName && <p className="font-semibold text-fa-primary text-base leading-tight">{dishName}</p>}
-      <div className="flex gap-4 text-xs text-fa-secondary-alt">
+      {dishName ? <span className="sr-only">{dishName}</span> : null}
+      <div className="sr-only">
         {prepTime !== undefined && <span>Prep {prepTime}m</span>}
         {cookTime !== undefined && cookTime > 0 && <span>Cook {cookTime}m</span>}
         {servings !== undefined && <span>Serves {servings}</span>}
@@ -79,7 +83,7 @@ function FitnessDetail({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div className="space-y-4">
-      {workoutName && <p className="font-semibold text-fa-primary text-base leading-tight">{workoutName}</p>}
+      {workoutName ? <span className="sr-only">{workoutName}</span> : null}
       <div className="flex gap-3 flex-wrap">
         {duration !== undefined && <span className="text-xs text-[#3b82f6] bg-[#3b82f610] px-2 py-0.5 rounded font-mono">{duration}m</span>}
         {difficulty && <span className="text-xs text-fa-dim bg-fa-chip px-2 py-0.5 rounded">{difficulty}</span>}
@@ -122,8 +126,7 @@ function HowToDetail({ data }: { data: Record<string, unknown> }) {
   if (shots && shots.length > 0) {
     return (
       <div className="space-y-5">
-        {title && <p className="font-semibold text-fa-primary text-base leading-tight">{title}</p>}
-        {summary && <p className="text-sm text-fa-soft leading-relaxed">{summary}</p>}
+        {title ? <span className="sr-only">{title}</span> : null}
 
         <div>
           <p className="text-[10px] font-medium uppercase tracking-wider text-fa-subtle mb-3">Tutorial Beats</p>
@@ -175,8 +178,7 @@ function HowToDetail({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div className="space-y-4">
-      {title && <p className="font-semibold text-fa-primary text-base leading-tight">{title}</p>}
-      {summary && <p className="text-sm text-fa-dim leading-relaxed">{summary}</p>}
+      {title ? <span className="sr-only">{title}</span> : null}
       {steps && steps.length > 0 && (
         <div className="space-y-3">
           {steps.map((step, i) => (
@@ -215,8 +217,7 @@ function VideoAnalysisDetail({ data }: { data: Record<string, unknown> }) {
   if (!shots || shots.length === 0) {
     return (
       <div className="space-y-3">
-        {title && <p className="font-semibold text-fa-primary text-base leading-tight">{title}</p>}
-        {summary && <p className="text-sm text-fa-soft leading-relaxed">{summary}</p>}
+        {title ? <span className="sr-only">{title}</span> : null}
         {keyPoints && keyPoints.length > 0 && (
           <div className="space-y-1.5">
             <p className="text-[10px] font-medium uppercase tracking-wider text-fa-subtle">Key Points</p>
@@ -234,8 +235,7 @@ function VideoAnalysisDetail({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div className="space-y-5">
-      {title && <p className="font-semibold text-fa-primary text-base leading-tight">{title}</p>}
-      {summary && <p className="text-sm text-fa-soft leading-relaxed">{summary}</p>}
+      {title ? <span className="sr-only">{title}</span> : null}
 
       {/* Storyboard */}
       <div>
@@ -294,8 +294,7 @@ function TravelDetail({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div className="space-y-4">
-      {title && <p className="font-semibold text-fa-primary text-base leading-tight">{title}</p>}
-      {summary && <p className="text-sm text-fa-soft leading-relaxed">{summary}</p>}
+      {title ? <span className="sr-only">{title}</span> : null}
       {primaryLocation && (
         <p className="text-sm text-fa-secondary-alt flex items-start gap-2">
           <span className="mt-0.5 flex-shrink-0">🗺️</span>
@@ -389,8 +388,7 @@ function OtherDetail({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div className="space-y-3">
-      {title && <p className="font-semibold text-fa-primary text-base leading-tight">{title}</p>}
-      {summary && <p className="text-sm text-fa-soft leading-relaxed">{summary}</p>}
+      {title ? <span className="sr-only">{title}</span> : null}
       {topics && topics.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {topics.map((t) => (
@@ -416,24 +414,12 @@ function DetailContent({ item }: { item: SavedItemResponse }) {
   }
 }
 
-// ─── Modal shell ──────────────────────────────────────────────────────────────
-
-const CATEGORY_LABELS: Record<string, string> = {
-  food: "Food",
-  recipe: "Recipe",
-  fitness: "Fitness",
-  "how-to": "How-To Guide",
-  "video-analysis": "Video Analysis",
-  travel: "Travel",
-  other: "Saved Item",
-};
-
-const PLATFORM_LABELS: Record<string, string> = {
-  tiktok: "TikTok",
-  instagram: "Instagram",
-  youtube: "YouTube",
-  twitter: "X/Twitter",
-  other: "Web",
+const PLATFORM_OPEN_LABEL: Record<string, string> = {
+  tiktok: "Open on TikTok",
+  instagram: "Open on Instagram",
+  twitter: "Open on X",
+  youtube: "Open on YouTube",
+  other: "Open original",
 };
 
 interface DetailModalProps {
@@ -445,10 +431,13 @@ export function DetailModal({ item, categories }: DetailModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const toast = useToast();
   const [selectedCategory, setSelectedCategory] = useState(item.category);
   const [reprocessing, setReprocessing] = useState(false);
   const [reprocessError, setReprocessError] = useState("");
+  const [archiving, setArchiving] = useState(false);
   const reprocessWithCategory = useMutation(api.items.reprocessWithCategory);
+  const setArchived = useMutation(api.items.setArchived);
 
   const close = useCallback(() => {
     router.replace(hrefWithoutItemParam(pathname, searchParams.toString()), {
@@ -464,16 +453,39 @@ export function DetailModal({ item, categories }: DetailModalProps) {
       await reprocessWithCategory({ id: item.id as Id<"savedItems">, category: selectedCategory });
       close();
     } catch (err) {
-      console.error("Failed to reprocess item:", err);
-      setReprocessError(
-        messageFromSaveError(err, "Couldn't reprocess this item. Try again."),
-      );
+      const message = messageFromSaveError(err, "Couldn't reprocess this item. Try again.");
+      setReprocessError(message);
+      toast.show(message, { tone: "error" });
     } finally {
       setReprocessing(false);
     }
   };
 
-  // Close on Escape key
+  const handleArchive = async () => {
+    const nextArchived = !item.archived;
+    setArchiving(true);
+    try {
+      await setArchived({ id: item.id as Id<"savedItems">, archived: nextArchived });
+      if (nextArchived) {
+        close();
+        toast.show("Archived", {
+          action: {
+            label: "Undo",
+            onClick: () => {
+              void setArchived({ id: item.id as Id<"savedItems">, archived: false }).catch(() => {
+                toast.show("Couldn't restore that item.", { tone: "error" });
+              });
+            },
+          },
+        });
+      }
+    } catch {
+      toast.show("Couldn't archive that item.", { tone: "error" });
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
@@ -483,135 +495,178 @@ export function DetailModal({ item, categories }: DetailModalProps) {
   }, [close]);
 
   const meta = getCategoryMeta(item.category);
-  const categoryLabel = CATEGORY_LABELS[item.category] ?? meta.label;
-  const platformLabel = PLATFORM_LABELS[item.platform] ?? item.platform;
   const sourceHref = safeUrl(item.source_url, { allowHttp: true });
   const thumbnailSrc = safeUrl(item.thumbnail_url);
+  const stats = detailStats(item);
+  const title = itemTitle(item);
+  const summary = itemSummary(item);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 backdrop-blur-sm p-4 pt-16 overflow-y-auto"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <div
-        className={`w-full max-w-xl bg-fa-surface border border-fa-line rounded-xl shadow-2xl mb-8 ${
-          meta.builtIn ? "" : "border-l-4 cat-accent-border"
-        }`}
-        style={meta.builtIn ? undefined : categoryAccentStyle(meta)}
+    <div className="fixed inset-0 z-50">
+      <button
+        type="button"
+        className="absolute inset-0 hidden bg-black/40 sm:block"
+        aria-label="Close details"
+        onClick={close}
+      />
+      <aside
+        className="absolute inset-0 flex flex-col bg-fa-surface sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[520px] sm:border-l sm:border-fa-border sm:shadow-fa-soft"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="item-detail-title"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between p-5 border-b border-fa-separator">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span
-                className={
-                  meta.builtIn
-                    ? "text-[10px] font-medium uppercase tracking-wider text-fa-subtle"
-                    : "cat-accent-text cat-accent-bg text-[10px] font-medium uppercase tracking-wider rounded px-1.5 py-0.5"
-                }
-              >
-                {categoryLabel}
-              </span>
-              <span className="text-fa-faint text-[10px]">·</span>
-              <span className="text-[10px] text-fa-faint">{platformLabel}</span>
-            </div>
+        <div className="flex items-center gap-2 border-b border-fa-border px-3 py-2 sm:px-4">
+          <button
+            type="button"
+            onClick={close}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-fa-muted hover:bg-fa-elevated sm:hidden"
+            aria-label="Back"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-fa-border bg-fa-input px-3 py-1.5">
+            <PlatformIcon platform={item.platform} className="h-3.5 w-3.5 shrink-0 text-fa-muted" />
             {sourceHref ? (
               <a
                 href={sourceHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-fa-subtle hover:text-fa-muted transition-colors font-mono truncate block max-w-xs"
+                className="min-w-0 flex-1 truncate text-xs text-fa-muted"
               >
                 {item.source_url}
               </a>
             ) : (
-              <span className="text-xs text-fa-subtle font-mono truncate block max-w-xs">
-                {item.source_url}
-              </span>
+              <span className="min-w-0 flex-1 truncate text-xs text-fa-muted">{item.source_url}</span>
             )}
           </div>
           <button
+            type="button"
             onClick={close}
-            className="text-fa-subtle hover:text-fa-dim text-lg leading-none mt-0.5 ml-4 flex-shrink-0"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-fa-muted hover:bg-fa-elevated"
             aria-label="Close"
           >
-            ✕
+            ×
           </button>
         </div>
 
-        {/* Thumbnail */}
-        {thumbnailSrc && (
-          <div className="relative w-full h-48">
-            <Image
-              src={thumbnailSrc}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 100vw, 576px"
-              referrerPolicy="no-referrer"
-              className="object-cover"
-              unoptimized
-            />
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+          <div className="mb-4 flex gap-3">
+            {thumbnailSrc ? (
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-fa-chip">
+                <Image
+                  src={thumbnailSrc}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  referrerPolicy="no-referrer"
+                  className="object-cover"
+                  unoptimized
+                />
+              </div>
+            ) : null}
+            <div className="min-w-0">
+              <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] text-fa-muted">
+                <span className="rounded-full bg-fa-chip px-2 py-0.5 font-medium text-fa-secondary">
+                  {meta.label}
+                </span>
+                {item.author ? <span>{item.author}</span> : null}
+                <span>{compactRelativeTime(item.created_at)} ago</span>
+              </div>
+              <h2 id="item-detail-title" className="text-lg font-semibold leading-snug text-fa-primary">
+                {title}
+              </h2>
+              {summary ? <p className="mt-1 text-sm leading-relaxed text-fa-muted">{summary}</p> : null}
+            </div>
           </div>
-        )}
 
-        {/* Body */}
-        <div className="p-5">
+          {stats.length > 0 ? (
+            <div className="mb-5 grid grid-cols-3 gap-2">
+              {stats.map((stat) => (
+                <div key={stat.label} className="rounded-xl border border-fa-border px-3 py-2">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-fa-faint">
+                    {stat.label}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-fa-primary">{stat.value}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
           {item.status === "failed" && (
-            <p className="text-sm text-[#ef4444] break-words">
+            <p className="text-sm text-fa-danger break-words">
               {item.failure_reason?.trim() || "Could not extract content"}
             </p>
           )}
           {item.status !== "failed" && <DetailContent item={item} />}
-        </div>
-
-        {/* Footer */}
-        <div className="px-5 pb-5 space-y-3">
-          {sourceHref ? (
-            <a
-              href={sourceHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-fa-subtle hover:text-fa-muted transition-colors"
-            >
-              View original source ↗
-            </a>
-          ) : null}
 
           {item.status === "done" && categories.length > 0 && (
-            <div className="flex items-center gap-2 pt-3 border-t border-fa-separator">
-              <span className="text-[11px] text-fa-faint flex-shrink-0">Wrong category?</span>
+            <div className="mt-6 flex items-center gap-2 border-t border-fa-border pt-4">
+              <span className="shrink-0 text-[11px] text-fa-muted">Wrong category?</span>
               <select
                 value={selectedCategory}
                 onChange={(e) => {
                   setSelectedCategory(e.target.value);
                   setReprocessError("");
                 }}
-                className="text-[11px] text-fa-subtle bg-fa-input border border-fa-line rounded px-2 py-0.5 outline-none focus:border-fa-ring flex-1 min-w-0"
+                className="min-w-0 flex-1 rounded-lg border border-fa-border bg-fa-input px-2 py-1.5 text-xs text-fa-primary"
               >
                 {categories.map((cat) => (
-                  <option key={cat.slug} value={cat.slug}>{cat.label}</option>
+                  <option key={cat.slug} value={cat.slug}>
+                    {cat.label}
+                  </option>
                 ))}
               </select>
               <button
                 type="button"
-                onClick={handleReprocess}
+                onClick={() => void handleReprocess()}
                 disabled={selectedCategory === item.category || reprocessing}
                 aria-busy={reprocessing}
-                className="text-[11px] text-fa-subtle bg-fa-input border border-fa-line rounded px-2.5 py-0.5 hover:text-fa-primary hover:border-fa-ring transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                className="shrink-0 rounded-lg border border-fa-border px-2.5 py-1.5 text-xs text-fa-secondary disabled:opacity-40"
               >
-                {reprocessing ? "Queuing…" : "Re-process ↺"}
+                {reprocessing ? "Queuing…" : "Re-process"}
               </button>
             </div>
           )}
           {reprocessError && (
-            <p role="alert" className="text-xs text-[#ef4444] break-words">
+            <p role="alert" className="mt-2 text-xs text-fa-danger break-words">
               {reprocessError}
             </p>
           )}
         </div>
-      </div>
+
+        <div className="flex items-center gap-2 border-t border-fa-border bg-fa-surface px-3 py-3 sm:px-4">
+          {sourceHref ? (
+            <a
+              href={sourceHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-fa-btn-bg px-3 text-sm font-medium text-fa-btn-fg"
+            >
+              {PLATFORM_OPEN_LABEL[item.platform] ?? "Open original"}
+            </a>
+          ) : null}
+          {item.status === "done" ? (
+            <div className="shrink-0">
+              <ActionButton item={item} category={item.category} />
+            </div>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => void handleArchive()}
+            disabled={archiving}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fa-border text-fa-muted hover:bg-fa-elevated disabled:opacity-40"
+            aria-label={item.archived ? "Restore to feed" : "Archive"}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M4 7h16v3H4z" />
+              <path d="M6 10v8h12v-8" />
+              <path d="M10 14h4" />
+            </svg>
+          </button>
+        </div>
+      </aside>
     </div>
   );
 }

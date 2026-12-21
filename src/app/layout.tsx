@@ -8,6 +8,9 @@ import { PostHogProvider } from "@/components/PostHogProvider";
 import { PostHogIdentify } from "@/components/PostHogIdentify";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { ToastProvider } from "@/components/Toast";
+import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -55,8 +58,8 @@ export const metadata: Metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f0e8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0d0f" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
 };
 
@@ -66,18 +69,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} antialiased`}
       >
-        <ConvexAuthNextjsServerProvider>
-          <PostHogProvider>
-            <ConvexClientProvider>
-              <PostHogIdentify />
-              {children}
-            </ConvexClientProvider>
-          </PostHogProvider>
-        </ConvexAuthNextjsServerProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <ConvexAuthNextjsServerProvider>
+              <PostHogProvider>
+                <ConvexClientProvider>
+                  <PostHogIdentify />
+                  {children}
+                </ConvexClientProvider>
+              </PostHogProvider>
+            </ConvexAuthNextjsServerProvider>
+          </ToastProvider>
+        </ThemeProvider>
         <Analytics />
         <SpeedInsights />
       </body>

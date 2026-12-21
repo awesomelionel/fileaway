@@ -16,6 +16,13 @@
     display: none;
   }
 
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .line-clamp-3 {
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -23,11 +30,6 @@
     overflow: hidden;
   }
 
-  /*
-   * Category accent. The color is a custom property set on the element so
-   * admin-added categories can use a runtime hex without Tailwind class names.
-   * Built-ins set the variables to --fa-cat-* tokens, which already flip in dark mode.
-   */
   .cat-accent-text {
     color: var(--cat-accent);
   }
@@ -48,231 +50,199 @@
     background-color: var(--cat-accent);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .cat-accent-text {
-      color: var(--cat-accent-dark, var(--cat-accent));
-    }
+  .dark .cat-accent-text {
+    color: var(--cat-accent-dark, var(--cat-accent));
+  }
 
-    .cat-accent-bg {
-      background-color: var(--cat-accent-soft-dark, var(--cat-accent-soft));
-    }
+  .dark .cat-accent-bg {
+    background-color: var(--cat-accent-soft-dark, var(--cat-accent-soft));
+  }
 
-    .cat-accent-border {
-      border-left-color: var(--cat-accent-dark, var(--cat-accent));
-    }
+  .dark .cat-accent-border {
+    border-left-color: var(--cat-accent-dark, var(--cat-accent));
+  }
 
-    .cat-accent-border-all {
-      border-color: var(--cat-accent-dark, var(--cat-accent));
-    }
+  .dark .cat-accent-border-all {
+    border-color: var(--cat-accent-dark, var(--cat-accent));
+  }
 
-    .cat-accent-fill {
-      background-color: var(--cat-accent-dark, var(--cat-accent));
-    }
+  .dark .cat-accent-fill {
+    background-color: var(--cat-accent-dark, var(--cat-accent));
   }
 }
 
 /**
- * fileaway semantic theme — switches with system light / dark (prefers-color-scheme).
- * Light: warm paper / ink (editorial, not generic gray-on-white).
- * Dark: existing near-black UI.
+ * Crisp Modern Utility — class-based light / dark.
+ * Light: white surfaces, zinc borders. Dark: near-black #09090B / #111113.
  */
 @layer base {
   :root {
     color-scheme: light;
 
-    --fa-canvas: #f3f0e8;
-    --fa-surface: #fcfaf6;
-    --fa-elevated: #ebe6db;
-    --fa-input: #fffcf7;
-    --fa-muted-bg: #e8e3d9;
-    --fa-chip: #e5dfd3;
-    --fa-border: #ddd6c8;
-    --fa-border-soft: #d8d1c4;
-    --fa-line: #cfc8ba;
-    --fa-strong: #9c9588;
-    --fa-separator: #e0d9cc;
-    --fa-primary: #14110c;
-    --fa-secondary: #3d3a34;
-    --fa-soft: #6b655b;
-    --fa-dim: #6b655b;
-    --fa-muted: #7a7468;
-    --fa-subtle: #5c574e;
-    --fa-faint: #8a8376;
-    --fa-mid: #7a7468;
-    --fa-placeholder: #9a9285;
-    --fa-ring: #8a8376;
-    --fa-logo-dim: #7a7468;
-    --fa-pill-active: #ddd5c8;
-    --fa-divider: #c4bdb0;
-    --fa-btn-bg: #1c1812;
-    --fa-btn-fg: #fdfcfa;
-    --fa-btn-hover: #2a241c;
-    --fa-count-active-bg: rgba(0, 0, 0, 0.06);
-    --fa-shadow-card: 0 12px 40px rgba(60, 35, 15, 0.08);
-    --fa-shadow-soft: 0 2px 12px rgba(60, 35, 15, 0.06), 0 1px 3px rgba(60, 35, 15, 0.04);
-    --fa-secondary-alt: #5c574e;
-    --fa-icon-muted: #6b655b;
+    --fa-canvas: #f4f4f5;
+    --fa-surface: #ffffff;
+    --fa-elevated: #f4f4f5;
+    --fa-input: #f4f4f5;
+    --fa-muted-bg: #f4f4f5;
+    --fa-chip: #f4f4f5;
+    --fa-border: #e4e4e7;
+    --fa-border-soft: #e4e4e7;
+    --fa-line: #e4e4e7;
+    --fa-strong: #a1a1aa;
+    --fa-separator: #e4e4e7;
+    --fa-primary: #18181b;
+    --fa-secondary: #3f3f46;
+    --fa-soft: #52525b;
+    --fa-dim: #52525b;
+    --fa-muted: #71717a;
+    --fa-subtle: #71717a;
+    --fa-faint: #a1a1aa;
+    --fa-mid: #3f3f46;
+    --fa-placeholder: #a1a1aa;
+    --fa-ring: #a1a1aa;
+    --fa-logo-dim: #71717a;
+    --fa-pill-active: #18181b;
+    --fa-divider: #d4d4d8;
+    --fa-btn-bg: #18181b;
+    --fa-btn-fg: #fafafa;
+    --fa-btn-hover: #27272a;
+    --fa-count-active-bg: rgba(24, 24, 27, 0.06);
+    --fa-shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04);
+    --fa-shadow-soft: 0 8px 24px rgba(24, 24, 27, 0.08);
+    --fa-secondary-alt: #52525b;
+    --fa-icon-muted: #71717a;
+    --fa-header: #ffffff;
 
-    /* Brand accent — ink amber. One color, used everywhere a CTA needs presence. */
-    --fa-accent: #c2410c;
-    --fa-accent-hover: #9a3208;
-    --fa-accent-soft: #fbeee4;
-    --fa-accent-mid: #e6b896;
-    --fa-accent-ring: rgba(194, 65, 12, 0.28);
+    --fa-accent: #f97316;
+    --fa-accent-hover: #ea580c;
+    --fa-accent-soft: #fff7ed;
+    --fa-accent-mid: #fdba74;
+    --fa-accent-ring: rgba(249, 115, 22, 0.28);
 
-    /* Category palette — desaturated, library-card-catalog feel. Each has -ink (stripe / text)
-       and -soft (chip bg). Works on cream paper. */
-    --fa-cat-food: #b85c3a;
-    --fa-cat-food-soft: #f8ece4;
-    --fa-cat-recipe: #556e1c;
-    --fa-cat-recipe-soft: #eef2dc;
-    --fa-cat-fitness: #3949ab;
-    --fa-cat-fitness-soft: #e6e8f3;
-    --fa-cat-howto: #7e3f6b;
-    --fa-cat-howto-soft: #f1e6ee;
-    --fa-cat-video: #3d6b5c;
-    --fa-cat-video-soft: #e3ede9;
-    --fa-cat-travel: #c08442;
-    --fa-cat-travel-soft: #faece0;
-    --fa-cat-other: #6b655b;
-    --fa-cat-other-soft: #ebe6db;
+    --fa-cat-food: #ea580c;
+    --fa-cat-food-soft: #fff7ed;
+    --fa-cat-recipe: #16a34a;
+    --fa-cat-recipe-soft: #f0fdf4;
+    --fa-cat-fitness: #7c3aed;
+    --fa-cat-fitness-soft: #f5f3ff;
+    --fa-cat-howto: #52525b;
+    --fa-cat-howto-soft: #f4f4f5;
+    --fa-cat-video: #0f766e;
+    --fa-cat-video-soft: #f0fdfa;
+    --fa-cat-travel: #2563eb;
+    --fa-cat-travel-soft: #eff6ff;
+    --fa-cat-other: #71717a;
+    --fa-cat-other-soft: #f4f4f5;
 
-    /* State colors — separate from category colors so they don't conflict. */
-    --fa-success: #3d6b3d;
-    --fa-success-soft: #e6efde;
-    --fa-danger: #a83232;
-    --fa-danger-soft: #f3e1e0;
+    --fa-success: #16a34a;
+    --fa-success-soft: #f0fdf4;
+    --fa-danger: #dc2626;
+    --fa-danger-soft: #fef2f2;
 
-    /* shadcn-style HSL tokens — align with fa for components using bg-background */
-    --background: 40 20% 95%;
-    --foreground: 40 15% 8%;
-    --card: 40 25% 98%;
-    --card-foreground: 40 15% 8%;
-    --popover: 40 25% 98%;
-    --popover-foreground: 40 15% 8%;
-    --primary: 40 15% 12%;
-    --primary-foreground: 40 25% 98%;
-    --secondary: 40 12% 90%;
-    --secondary-foreground: 40 15% 12%;
-    --muted: 40 12% 90%;
-    --muted-foreground: 40 8% 42%;
-    --accent: 40 12% 90%;
-    --accent-foreground: 40 15% 12%;
-    --destructive: 0 72% 48%;
-    --destructive-foreground: 40 25% 98%;
-    --border: 38 14% 82%;
-    --input: 38 14% 82%;
-    --ring: 40 8% 42%;
-    --radius: 0.5rem;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-
-      --fa-canvas: #0d0d0f;
-      --fa-surface: #141418;
-      --fa-elevated: #141418;
-      --fa-input: #1a1a1e;
-      --fa-muted-bg: #1a1a1a;
-      --fa-chip: #1f1f1f;
-      --fa-border: #1a1a1a;
-      --fa-border-soft: #1e1e1e;
-      --fa-line: #2a2a2a;
-      --fa-strong: #444444;
-      --fa-separator: #1f1f1f;
-      --fa-primary: #e8e8e8;
-      --fa-secondary: #cccccc;
-      --fa-soft: #aaaaaa;
-      --fa-dim: #999999;
-      --fa-muted: #888888;
-      --fa-subtle: #555555;
-      --fa-faint: #444444;
-      --fa-mid: #bbbbbb;
-      --fa-placeholder: #3a3a3a;
-      --fa-ring: #3a3a4a;
-      --fa-logo-dim: #555555;
-      --fa-pill-active: #2a2a2e;
-      --fa-divider: #333333;
-      --fa-btn-bg: #e8e8e8;
-      --fa-btn-fg: #0d0d0f;
-      --fa-btn-hover: #ffffff;
-      --fa-count-active-bg: rgba(255, 255, 255, 0.06);
-      --fa-shadow-card: 0 12px 40px rgba(0, 0, 0, 0.45);
-      --fa-shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
-      --fa-secondary-alt: #777777;
-      --fa-icon-muted: #666666;
-
-      /* Accent stays the same hue but brighter for dark surfaces. */
-      --fa-accent: #e87141;
-      --fa-accent-hover: #f08458;
-      --fa-accent-soft: #2a1810;
-      --fa-accent-mid: #5c331f;
-      --fa-accent-ring: rgba(232, 113, 65, 0.32);
-
-      /* Category palette — same hues, shifted brighter for near-black surfaces. */
-      --fa-cat-food: #d97a52;
-      --fa-cat-food-soft: #2a1a12;
-      --fa-cat-recipe: #9bbf4a;
-      --fa-cat-recipe-soft: #1a2210;
-      --fa-cat-fitness: #6b7bd6;
-      --fa-cat-fitness-soft: #161a2a;
-      --fa-cat-howto: #b06794;
-      --fa-cat-howto-soft: #221520;
-      --fa-cat-video: #6fa090;
-      --fa-cat-video-soft: #14201c;
-      --fa-cat-travel: #d9a062;
-      --fa-cat-travel-soft: #261a10;
-      --fa-cat-other: #9c958a;
-      --fa-cat-other-soft: #1f1d1a;
-
-      --fa-success: #6aa86a;
-      --fa-success-soft: #14201a;
-      --fa-danger: #d46a6a;
-      --fa-danger-soft: #261414;
-
-      --background: 240 6% 6%;
-      --foreground: 0 0% 93%;
-      --card: 240 5% 8%;
-      --card-foreground: 0 0% 93%;
-      --popover: 240 5% 8%;
-      --popover-foreground: 0 0% 93%;
-      --primary: 0 0% 93%;
-      --primary-foreground: 240 6% 6%;
-      --secondary: 240 4% 14%;
-      --secondary-foreground: 0 0% 93%;
-      --muted: 240 4% 14%;
-      --muted-foreground: 240 4% 58%;
-      --accent: 240 4% 14%;
-      --accent-foreground: 0 0% 93%;
-      --destructive: 0 55% 42%;
-      --destructive-foreground: 0 0% 93%;
-      --border: 240 4% 16%;
-      --input: 240 4% 16%;
-      --ring: 240 5% 48%;
-    }
+    --background: 0 0% 100%;
+    --foreground: 240 6% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+    --primary: 240 6% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 24 95% 53%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 240 6% 6%;
-    --foreground: 0 0% 93%;
-    --card: 240 5% 8%;
-    --card-foreground: 0 0% 93%;
-    --popover: 240 5% 8%;
-    --popover-foreground: 0 0% 93%;
-    --primary: 0 0% 93%;
-    --primary-foreground: 240 6% 6%;
-    --secondary: 240 4% 14%;
-    --secondary-foreground: 0 0% 93%;
-    --muted: 240 4% 14%;
-    --muted-foreground: 240 4% 58%;
-    --accent: 240 4% 14%;
-    --accent-foreground: 0 0% 93%;
-    --destructive: 0 55% 42%;
-    --destructive-foreground: 0 0% 93%;
+    color-scheme: dark;
+
+    --fa-canvas: #09090b;
+    --fa-surface: #111113;
+    --fa-elevated: #18181b;
+    --fa-input: #18181b;
+    --fa-muted-bg: #18181b;
+    --fa-chip: #1f1f23;
+    --fa-border: #27272a;
+    --fa-border-soft: #27272a;
+    --fa-line: #27272a;
+    --fa-strong: #52525b;
+    --fa-separator: #27272a;
+    --fa-primary: #fafafa;
+    --fa-secondary: #e4e4e7;
+    --fa-soft: #a1a1aa;
+    --fa-dim: #a1a1aa;
+    --fa-muted: #a1a1aa;
+    --fa-subtle: #a1a1aa;
+    --fa-faint: #71717a;
+    --fa-mid: #d4d4d8;
+    --fa-placeholder: #71717a;
+    --fa-ring: #52525b;
+    --fa-logo-dim: #a1a1aa;
+    --fa-pill-active: #fafafa;
+    --fa-divider: #3f3f46;
+    --fa-btn-bg: #fafafa;
+    --fa-btn-fg: #09090b;
+    --fa-btn-hover: #ffffff;
+    --fa-count-active-bg: rgba(255, 255, 255, 0.08);
+    --fa-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --fa-shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --fa-secondary-alt: #a1a1aa;
+    --fa-icon-muted: #a1a1aa;
+    --fa-header: #09090b;
+
+    --fa-accent: #fb923c;
+    --fa-accent-hover: #fdba74;
+    --fa-accent-soft: #2a1810;
+    --fa-accent-mid: #9a3412;
+    --fa-accent-ring: rgba(251, 146, 60, 0.32);
+
+    --fa-cat-food: #fb923c;
+    --fa-cat-food-soft: #2a1810;
+    --fa-cat-recipe: #4ade80;
+    --fa-cat-recipe-soft: #052e16;
+    --fa-cat-fitness: #c4b5fd;
+    --fa-cat-fitness-soft: #1e1b4b;
+    --fa-cat-howto: #d4d4d8;
+    --fa-cat-howto-soft: #27272a;
+    --fa-cat-video: #5eead4;
+    --fa-cat-video-soft: #042f2e;
+    --fa-cat-travel: #93c5fd;
+    --fa-cat-travel-soft: #172554;
+    --fa-cat-other: #a1a1aa;
+    --fa-cat-other-soft: #27272a;
+
+    --fa-success: #4ade80;
+    --fa-success-soft: #052e16;
+    --fa-danger: #f87171;
+    --fa-danger-soft: #3f1212;
+
+    --background: 240 6% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 5% 7%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 5% 7%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 6% 4%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 12%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 4% 12%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
     --border: 240 4% 16%;
     --input: 240 4% 16%;
-    --ring: 240 5% 48%;
+    --ring: 24 95% 53%;
   }
 
   * {
@@ -280,12 +250,16 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-fa-canvas text-fa-primary antialiased;
     font-family: var(--font-geist-sans), system-ui, sans-serif;
   }
 
-  /* Soft spring-feel ease for interactive transforms — set as default for the brand. */
   a, button, [role="button"] {
     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fa-accent);
+    outline-offset: 2px;
   }
 }

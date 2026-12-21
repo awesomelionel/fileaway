@@ -75,6 +75,16 @@ describe("prepareSaveUrl", () => {
     });
   });
 
+  it("extracts a supported URL from pasted share text", () => {
+    expect(
+      prepareSaveUrl("Check this out https://www.tiktok.com/@chef/video/123"),
+    ).toEqual({
+      ok: true,
+      url: "https://www.tiktok.com/@chef/video/123",
+      platform: "tiktok",
+    });
+  });
+
   it("rejects unsupported sites and lookalike hosts", () => {
     expect(prepareSaveUrl("https://example.com/blog")).toEqual({
       ok: false,

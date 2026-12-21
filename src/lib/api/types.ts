@@ -26,6 +26,8 @@ export interface SavedItemResponse {
   /** Hidden from main feed when true. */
   archived: boolean;
   thumbnail_url: string | null;
+  /** Creator handle from scrape metadata, e.g. `@chef.lin`. */
+  author?: string | null;
   created_at: string;
   /** ISO timestamp when the item finished processing (approximated from creation time). */
   processed_at: string | null;

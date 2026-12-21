@@ -82,9 +82,7 @@ export function FoodExtractModal({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div className="space-y-4">
-      {name && (
-        <p className="font-semibold text-fa-primary text-base leading-tight">{name}</p>
-      )}
+      {name ? <span className="sr-only">{name}</span> : null}
       <div className="flex flex-wrap gap-2">
         {cuisine && (
           <span className="text-xs text-fa-dim bg-fa-chip px-2 py-0.5 rounded">{cuisine}</span>

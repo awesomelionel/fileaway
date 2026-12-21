@@ -17,6 +17,7 @@ import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as processUrl from "../processUrl.js";
 import type * as rateLimiter from "../rateLimiter.js";
+import type * as seedLocal from "../seedLocal.js";
 import type * as signupAdmin from "../signupAdmin.js";
 import type * as users from "../users.js";
 
@@ -36,6 +37,7 @@ declare const fullApi: ApiFromModules<{
   items: typeof items;
   processUrl: typeof processUrl;
   rateLimiter: typeof rateLimiter;
+  seedLocal: typeof seedLocal;
   signupAdmin: typeof signupAdmin;
   users: typeof users;
 }>;

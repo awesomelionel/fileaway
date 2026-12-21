@@ -32,9 +32,9 @@ export type CategoryMetaOptions = {
 type Rgb = { r: number; g: number; b: number };
 
 const BUILT_IN_CATEGORY_META: Record<string, { label: string; color: string; background: string }> = {
-  food: { label: "Food", color: "var(--fa-cat-food)", background: "var(--fa-cat-food-soft)" },
-  recipe: { label: "Recipe", color: "var(--fa-cat-recipe)", background: "var(--fa-cat-recipe-soft)" },
-  fitness: { label: "Fitness", color: "var(--fa-cat-fitness)", background: "var(--fa-cat-fitness-soft)" },
+  food: { label: "Food Spots", color: "var(--fa-cat-food)", background: "var(--fa-cat-food-soft)" },
+  recipe: { label: "Recipes", color: "var(--fa-cat-recipe)", background: "var(--fa-cat-recipe-soft)" },
+  fitness: { label: "Workouts", color: "var(--fa-cat-fitness)", background: "var(--fa-cat-fitness-soft)" },
   "how-to": { label: "How-To", color: "var(--fa-cat-howto)", background: "var(--fa-cat-howto-soft)" },
   "video-analysis": { label: "Video", color: "var(--fa-cat-video)", background: "var(--fa-cat-video-soft)" },
   travel: { label: "Travel", color: "var(--fa-cat-travel)", background: "var(--fa-cat-travel-soft)" },

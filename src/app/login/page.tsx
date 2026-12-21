@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Logo } from "@/components/Logo";
+import { safeReturnPath } from "@/lib/returnUrl";
 
 function GoogleIcon() {
   return (
@@ -26,9 +27,11 @@ function GitHubIcon() {
   );
 }
 
-export default function LoginPage() {
+function LoginPageInner() {
   const { signIn } = useAuthActions();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = safeReturnPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -55,7 +58,7 @@ export default function LoginPage() {
     try {
       const result = await signIn("password", { email: email.trim(), password, flow: "signIn" });
       if (result.signingIn) {
-        router.push("/");
+        router.push(returnTo);
       } else {
         setSent(true);
       }
@@ -153,7 +156,10 @@ export default function LoginPage() {
         <h1 className="text-xl font-semibold text-fa-primary mb-1">Sign in</h1>
         <p className="text-sm text-fa-subtle mb-7">
           Don&apos;t have an account?{" "}
-          <Link href="/signup" className="text-fa-muted hover:text-fa-secondary transition-colors underline underline-offset-2">
+          <Link
+            href={returnTo === "/" ? "/signup" : `/signup?next=${encodeURIComponent(returnTo)}`}
+            className="text-fa-muted hover:text-fa-secondary transition-colors underline underline-offset-2"
+          >
             Create one
           </Link>
         </p>
@@ -162,7 +168,7 @@ export default function LoginPage() {
         <div className="space-y-2 mb-6">
           <button
             type="button"
-            onClick={() => void signIn("google", { redirectTo: window.location.origin })}
+            onClick={() => void signIn("google", { redirectTo: `${window.location.origin}${returnTo}` })}
             className="w-full flex items-center justify-center gap-2.5 bg-fa-input border border-fa-line rounded-lg px-4 py-2.5 text-sm text-fa-primary hover:border-fa-ring transition-colors"
           >
             <GoogleIcon />
@@ -170,7 +176,7 @@ export default function LoginPage() {
           </button>
           <button
             type="button"
-            onClick={() => void signIn("github", { redirectTo: window.location.origin })}
+            onClick={() => void signIn("github", { redirectTo: `${window.location.origin}${returnTo}` })}
             className="w-full flex items-center justify-center gap-2.5 bg-fa-input border border-fa-line rounded-lg px-4 py-2.5 text-sm text-fa-primary hover:border-fa-ring transition-colors"
           >
             <GitHubIcon />
@@ -200,7 +206,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               disabled={loading}
-              className="w-full bg-fa-input border border-fa-line rounded-lg px-3.5 py-2.5 text-sm text-fa-primary placeholder-fa-placeholder outline-none focus:border-fa-ring transition-colors disabled:opacity-50"
+              className="w-full bg-fa-input border border-fa-line rounded-lg px-3.5 py-2.5 text-sm text-fa-primary placeholder-fa-placeholder focus-visible:ring-2 focus-visible:ring-fa-accent/40 transition-colors disabled:opacity-50"
               placeholder="you@example.com"
             />
           </div>
@@ -216,7 +222,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
               disabled={loading}
-              className="w-full bg-fa-input border border-fa-line rounded-lg px-3.5 py-2.5 text-sm text-fa-primary placeholder-fa-placeholder outline-none focus:border-fa-ring transition-colors disabled:opacity-50"
+              className="w-full bg-fa-input border border-fa-line rounded-lg px-3.5 py-2.5 text-sm text-fa-primary placeholder-fa-placeholder focus-visible:ring-2 focus-visible:ring-fa-accent/40 transition-colors disabled:opacity-50"
               placeholder="••••••••"
             />
           </div>
@@ -239,5 +245,13 @@ export default function LoginPage() {
       </div>
       <SiteFooter />
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-fa-canvas" />}>
+      <LoginPageInner />
+    </Suspense>
   );
 }
